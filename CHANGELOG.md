@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Support Python 3.14: CI tests 3.11, 3.12, 3.13 and 3.14; the 3.14
+  classifier, README badge and CONTRIBUTING prerequisites list it.
+
 ### Fixed
 
 - `Nlp.synonym()` failed with `LookupError: Resource 'wordnet' not found` on
