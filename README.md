@@ -8,6 +8,16 @@
 [![PyPI version](https://img.shields.io/badge/dynamic/json?url=https://www.pypi.org/pypi/biz-dfch-asdste100nlp/json&label=PyPI&query=$.info.version&color=blue)](https://www.pypi.org/project/biz-dfch-asdste100nlp/)
 [![PyPI downloads](https://img.shields.io/pypi/dm/biz-dfch-asdste100nlp.svg)](https://pypistats.org/packages/biz-dfch-asdste100nlp)
 
+## Table of Contents
+
+- [Introduction](#introduction)
+- [CLI usage](#cli-usage)
+- [Installation](#installation)
+- [Development](#development)
+- [Related Projects](#related-projects)
+- [Make a Release](#make-a-release)
+- [License](#license)
+
 ## Introduction
 
 This is a Python library that implements natural language processing helpers
@@ -47,13 +57,6 @@ uv run nlp synonym quick --no-ste100 --file ./vocab.jsonl
 Use `--help` on the application or any sub-command for the full option list,
 and `--env` to load a specific `.env` file.
 
-Related projects in this family:
-
-* [biz.dfch.AsdSte100Vocab](https://github.com/dfch/biz.dfch.AsdSte100Vocab) — the ASD-STE100 Issue 9 vocabulary
-* [biz.dfch.AsdSte100Rules](https://github.com/dfch/biz.dfch.AsdSte100Rules) — the ASD-STE100 Issue 9 ruleset
-* [biz.dfch.AsdSte100Lookup](https://github.com/dfch/biz.dfch.AsdSte100Lookup) — an interactive lookup CLI
-* [biz.dfch.AsdSte100Mcp](https://github.com/dfch/biz.dfch.AsdSte100Mcp) — an MCP server exposing vocabulary/rules lookup
-
 ## Installation
 
 [biz-dfch-asdste100nlp](https://pypi.org/project/biz-dfch-asdste100nlp/) is on [PyPI](https://pypi.org). Create a virtual environment and install the library with `pip`:
@@ -90,6 +93,16 @@ uv run --frozen python -m unittest discover -v -s tests -t . -p "test_*.py"
 ```
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for more information.
+
+## Related Projects
+
+This library is part of the ASD-STE100 tooling family:
+
+* [biz.dfch.AsdSte100Vocab](https://github.com/dfch/biz.dfch.AsdSte100Vocab) — the ASD-STE100 Issue 9 vocabulary library
+* [biz.dfch.AsdSte100Rules](https://github.com/dfch/biz.dfch.AsdSte100Rules) — the ASD-STE100 Issue 9 ruleset library
+* [biz.dfch.AsdSte100Nlp](https://github.com/dfch/biz.dfch.AsdSte100Nlp) — this repo: WordNet-based synonym lookup for ASD-STE100 words
+* [biz.dfch.AsdSte100Lookup](https://github.com/dfch/biz.dfch.AsdSte100Lookup) — an interactive CLI to look up words and rules
+* [biz.dfch.AsdSte100Mcp](https://github.com/dfch/biz.dfch.AsdSte100Mcp) — an MCP server exposing vocabulary and rules lookup tools
 
 ## Make a Release
 
