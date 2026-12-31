@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `Nlp.synonym()` failed with `LookupError: Resource 'wordnet' not found` on
+  `nltk` >= 3.10.4. That version (`nltk.pathsec`, POSIX) only reads data
+  whose directories and files are owned by the current user (or root),
+  carry no group or world write bit, and have one link per file. The
+  installed WordNet data often fails this check: `uv` installs package
+  files as hardlinks from its cache by default, and a group-writable umask
+  (e.g. `0002`) makes them group-writable. The new `wordnet_data` module
+  uses the installed data when `nltk` accepts it; otherwise it makes a
+  private copy (directories `0700`, files `0600`) in
+  `$XDG_CACHE_HOME/biz-dfch-asdste100nlp/` (default `~/.cache/…`), keyed by
+  a digest of the data content and reused by later processes. When that
+  cache is not usable, it falls back to a temporary copy that is removed at
+  process exit.
+- `Nlp.synonym()` now uses a dedicated `WordNetCorpusReader` for the
+  vendored corpus instead of the shared `nltk.corpus.wordnet` loader. The
+  reader is created on the first call, as before.
+
+### Security
+
+- Raise the `nltk` floor to `>=3.10.4`, which fixes 50 security advisories
+  in `nltk` <= 3.10.3.
+
 ## [0.1.0] - 2026-08-01
 
 ### Added
