@@ -20,7 +20,8 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
+import warnings
+from functools import cache
 
 # `nltk` >= 3.10 installs a meta-path finder (`nltk.inisec`) that blocks any
 # import it initiates (directly or transitively, e.g. `nltk` -> `regex`) when
@@ -36,19 +37,43 @@ from pathlib import Path
 # already made an explicit choice) before `nltk` installs the hook.
 os.environ.setdefault("NLTK_DISABLE_IMPORT_SECURITY", "1")
 
+# pylint: disable=wrong-import-position
 import nltk  # type: ignore[import-untyped]
+from nltk.corpus.reader.wordnet import WordNetCorpusReader  # type: ignore[import-untyped]
 from biz.dfch.asdste100vocab import Vocab
 from biz.dfch.asdste100vocab import Word
 
-# The WordNet corpus is vendored as static package data (see `data/nltk_data`)
-# so this library works fully offline -- `nltk.download(...)` is never called.
-_WORDNET_DATA_DIR = Path(__file__).resolve().parent / "data" / "nltk_data"
-if str(_WORDNET_DATA_DIR) not in nltk.data.path:
-    nltk.data.path.insert(0, str(_WORDNET_DATA_DIR))
+from .wordnet_data import wordnet_data_dir
 
-# `wordnet` is imported only after `nltk.data.path` above has been extended
-# with the vendored corpus location, so its lazy corpus loader finds it.
-from nltk.corpus import wordnet  # type: ignore[import-untyped]  # noqa: E402  pylint: disable=wrong-import-position,wrong-import-order
+# pylint: enable=wrong-import-position
+
+
+@cache
+def _wordnet_reader() -> WordNetCorpusReader:
+    """
+    Returns the WordNet reader for the vendored WordNet corpus.
+
+    The WordNet corpus is vendored as static package data (see `data/nltk_data`)
+    so this library works fully offline -- `nltk.download(...)` is never called.
+    `wordnet_data_dir()` returns a copy of it that `nltk` >= 3.10.4 accepts. The
+    data root is added to `nltk.data.path`, because `nltk` only reads corpora
+    under a registered data root. A dedicated reader (not the shared
+    `nltk.corpus.wordnet` loader) makes sure the vendored corpus is used, even
+    when other code in the process already loaded the shared loader from a
+    different WordNet. The reader is created once per process, on first use
+    (loading the WordNet index takes a few seconds).
+
+    The reader has no Open Multilingual Wordnet (OMW) reader: `synonym` only
+    reads English synsets. `nltk` warns about the missing OMW reader; that
+    warning is suppressed.
+    """
+
+    data_dir = str(wordnet_data_dir())
+    if data_dir not in nltk.data.path:
+        nltk.data.path.insert(0, data_dir)
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message="The multilingual functions are not available", category=UserWarning)
+        return WordNetCorpusReader(os.path.join(data_dir, "corpora", "wordnet"), None)
 
 
 class Nlp:
@@ -106,7 +131,7 @@ class Nlp:
 
         assert isinstance(value, str), type(value)
 
-        synsets = wordnet.synsets(value)
+        synsets = _wordnet_reader().synsets(value)
         lemma_names = {
             lemma.name().replace("_", " ").lower()
             for synset in synsets

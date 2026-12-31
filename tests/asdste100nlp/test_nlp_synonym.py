@@ -21,11 +21,13 @@
 
 from pathlib import Path
 import unittest
+import warnings
 
 from biz.dfch.asdste100vocab.vocab import Vocab
 from biz.dfch.asdste100vocab.word import Word
 
 from src.biz.dfch.asdste100nlp.nlp import Nlp
+from src.biz.dfch.asdste100nlp.nlp import _wordnet_reader
 
 _WORD_LIST_1 = "test_nlp_word_list1.jsonl"
 
@@ -39,6 +41,21 @@ class TestNlpSynonym(unittest.TestCase):
             use_ste100_technical_word=False,
         )
         return Nlp(vocab)
+
+    # ------------------------------------------------------------------
+    # WordNet reader
+    # ------------------------------------------------------------------
+
+    def test_synonym_first_call_emits_no_user_warning(self):
+        _wordnet_reader.cache_clear()
+        self.addCleanup(_wordnet_reader.cache_clear)
+        sut = self._make_sut()
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", UserWarning)
+            result = sut.synonym("quick")
+
+        self.assertIn("fast", [item.name.lower() for item in result])
 
     # ------------------------------------------------------------------
     # Return type
