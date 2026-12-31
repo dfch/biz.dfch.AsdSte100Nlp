@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-31
+
 ### Changed
 
 - Support Python 3.14: CI tests 3.11, 3.12, 3.13 and 3.14; the 3.14
